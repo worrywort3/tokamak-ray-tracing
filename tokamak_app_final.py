@@ -6,7 +6,14 @@
     python -m streamlit run tokamak_app_final.py
 在线部署时可将 app.py 作为入口文件。
 """
+import matplotlib.font_manager as fm
 
+# 找到你上传到仓库里的字体文件路径
+font_path = 'simhei.ttf' 
+if os.path.exists(font_path):
+    prop = fm.FontProperties(fname=font_path)
+    plt.rcParams['font.family'] = prop.get_name() # 让 Matplotlib 使用这个文件
+    
 from __future__ import annotations
 
 import csv
