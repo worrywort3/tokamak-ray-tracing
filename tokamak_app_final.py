@@ -6,13 +6,6 @@
     python -m streamlit run tokamak_app_final.py
 在线部署时可将 app.py 作为入口文件。
 """
-import matplotlib.font_manager as fm
-
-# 找到你上传到仓库里的字体文件路径
-font_path = 'simhei.ttf' 
-if os.path.exists(font_path):
-    prop = fm.FontProperties(fname=font_path)
-    plt.rcParams['font.family'] = prop.get_name() # 让 Matplotlib 使用这个文件
     
 from __future__ import annotations
 
@@ -37,16 +30,26 @@ from tokamak_0428_final import (
     run_antenna_case,
 )
 
-# 说明：在线 Linux 环境未必有中文字体。这里优先尝试常见中文字体，缺失时退回 DejaVu Sans。
-plt.rcParams["font.sans-serif"] = [
-    "Microsoft YaHei",
-    "SimHei",
-    "Noto Sans CJK SC",
-    "Arial Unicode MS",
-    "DejaVu Sans",
-]
+import matplotlib.font_manager as fm
+import os
+
+# --- 字体优化处理：直接读取仓库里的 simhei.ttf ---
+font_file = 'simhei.ttf'
+if os.path.exists(font_file):
+    # 动态注册字体，确保 Linux 环境能直接识别这个文件
+    fe = fm.FontEntry(
+        fname=font_file, 
+        name='SimHei_Local'
+    )
+    fm.fontManager.ttflist.insert(0, fe)
+    plt.rcParams['font.family'] = fe.name
+else:
+    # 备选方案：如果文件没传成功，尝试系统字体或退回默认
+    plt.rcParams["font.sans-serif"] = ["SimHei", "DejaVu Sans"]
+
 plt.rcParams["axes.unicode_minus"] = False
 
+# --- Streamlit 页面配置 ---
 st.set_page_config(
     page_title="电磁波束追踪模拟程序",
     page_icon="🧲",
